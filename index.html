@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>English Quest — Tek Dosya Prototip</title>
+<style>
+  :root{
+    --bg:#0b1022; --panel:#0f172a; --muted:#93a3b8; --text:#e5e7eb;
+    --accent:#22d3ee; --accent2:#a78bfa; --border:#223159; --ok:#34d399; --err:#f87171;
+  }
+  *{box-sizing:border-box} html,body{height:100%;margin:0;background:linear-gradient(180deg,#071127,#0b1022);color:var(--text);font-family:Inter,system-ui,Arial}
+  .app{max-width:1000px;margin:18px auto;padding:12px}
+  .top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:10px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#05131a;font-weight:800}
+  .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{background:#0b1329;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#06131a}
+  .pill{display:inline-flex;gap:6px;align-items:center;background:#0c1530;border:1px solid var(--border);border-radius:999px;padding:6px 10px;color:var(--muted)}
+  .main{display:flex;gap:12px;margin-top:14px}
+  .panel{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .side{width:280px}
+  .stat{margin-bottom:8px}
+  .stage{flex:1;min-height:440px}
+  .flash{display:grid;place-items:center;border:1px dashed var(--border);border-radius:12px;min-height:220px;padding:18px;text-align:center}
+  .big{font-size:28px;font-weight:700}
+  .small{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:12px;border:1px solid var(--border);border-radius:12px;background:#0b1329}
+  input[type="text"]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0b1329;color:var(--text)}
+  .opt{padding:12px;border-radius:10px;border:1px solid var(--border);cursor:pointer;background:#0b1329}
+  .ok{border-color:var(--ok)!important} .err{border-color:var(--err)!important}
+  @media (max-width:900px){.main{flex-direction:column}.side{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">EQ</div>
+      <div>
+        <div style="font-weight:700">English Quest — Prototip</div>
+        <div class="small">Tek dosya, hemen dene</div>
+      </div>
+    </div>
+    <div class="actions">
+      <select id="levelSel" class="btn">
+        <option value="A1">A1 — Başlangıç</option>
+        <option value="A2">A2 — Temel</option>
+        <option value="B1">B1 — Orta</option>
+        <option value="B2">B2 — Üst-Orta</option>
+      </select>
+      <select id="modeSel" class="btn">
+        <option value="learn">Öğren</option>
+        <option value="quiz">Quiz</option>
+        <option value="listen">Dinle</option>
+        <option value="type">Yaz</option>
+      </select>
+      <label class="pill"><input type="checkbox" id="ttsToggle" checked> TTS</label>
+      <button class="btn primary" id="btnStart">Başla</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="panel side">
+      <div class="stat"><b>Seviye:</b> <span id="uiLevel">—</span></div>
+      <div class="stat"><b>XP:</b> <span id="uiXP">0</span></div>
+      <div class="stat"><b>Can:</b> <span id="uiLives">❤❤❤</span></div>
+      <div class="small">Bu, görsel ve dış dosya gerektirmeyen deneme sürümüdür.</div>
+      <hr style="border-color:#1e2a4a;margin:12px 0">
+      <div class="small">İpucu: Büyük kelimeye tıklayınca seslenir.</div>
+    </aside>
+
+    <section class="panel stage" id="stage">
+      <div class="flash">
+        <div>
+          <div class="big">Hazır! 🎮</div>
+          <div class="small">Seviye ve mod seçip <b>Başla</b> butonuna bas.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ==== Gömülü mini veri seti (dış dosya yok) ==== */
+const DATA = {
+  A1: [
+    {en:"hello", tr:"merhaba", emoji:"👋"},
+    {en:"apple", tr:"elma", emoji:"🍎"},
+    {en:"dog", tr:"köpek", emoji:"🐶"},
+    {en:"water", tr:"su", emoji:"💧"},
+    {en:"book", tr:"kitap", emoji:"📘"}
+  ],
+  A2: [
+    {en:"travel", tr:"seyahat etmek", emoji:"🧳"},
+    {en:"teacher", tr:"öğretmen", emoji:"🧑‍🏫"},
+    {en:"station", tr:"istasyon", emoji:"🚉"},
+    {en:"healthy", tr:"sağlıklı", emoji:"🥗"}
+  ],
+  B1: [
+    {en:"decision", tr:"karar", emoji:"🧠"},
+    {en:"improve", tr:"iyileştirmek", emoji:"📈"},
+    {en:"challenge", tr:"zorluk", emoji:"🪨"}
+  ],
+  B2: [
+    {en:"responsibility", tr:"sorumluluk", emoji:"🧾"},
+    {en:"negotiate", tr:"müzakere etmek", emoji:"🤝"},
+    {en:"efficient", tr:"verimli", emoji:"⚙️"}
+  ]
+};
+
+/* ==== Basit durum (state) ==== */
+const ui = {
+  levelSel: document.getElementById('levelSel'),
+  modeSel: document.getElementById('modeSel'),
+  ttsToggle: document.getElementById('ttsToggle'),
+  btnStart: document.getElementById('btnStart'),
+  stage: document.getElementById('stage'),
+  uiLevel: document.getElementById('uiLevel'),
+  uiXP: document.getElementById('uiXP'),
+  uiLives: document.getElementById('uiLives'),
+};
+
+let state = {
+  level: 'A1',
+  mode: 'learn',
+  idx: 0,
+  xp: 0,
+  lives: 3
+};
+
+/* ==== TTS (Web Speech API) ==== */
+const tts = {
+  enabled: true,
+  voice: null,
+  lang: 'en-US',
+  init(){
+    const pick = () => {
+      const voices = speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+      this.voice = voices.find(v => v.lang === this.lang) ||
+                   voices.find(v => v.lang.startsWith('en')) || voices[0];
+    };
+    try { pick(); speechSynthesis.onvoiceschanged = pick; } catch(e){}
+  },
+  speak(text){
+    if(!this.enabled) return;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = this.lang;
+      if (this.voice) u.voice = this.voice;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+};
+tts.init();
+
+/* ==== Yardımcılar ==== */
+function shuffle(a){
+  const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  return arr;
+}
+function renderHeader(){
+  ui.uiLevel.textContent = state.level;
+  ui.uiXP.textContent = state.xp;
+  ui.uiLives.textContent = '❤'.repeat(state.lives);
+}
+
+/* ==== Modlar ==== */
+function nextItem(){
+  const list = DATA[state.level];
+  state.idx = (state.idx + 1) % list.length;
+  return list[state.idx];
+}
+
+function modeLearn(){
+  const item = DATA[state.level][state.idx] || DATA[state.level][0];
+  ui.stage.innerHTML = `
+    <div class="flash">
+      <div style="font-size:68px">${item.emoji || '🔤'}</div>
+      <div class="big" id="bigword">${item.en}</div>
+      <div class="small">${item.tr}</div>
+      <div style="margin-top:12px">
+        <button class="btn primary" id="easy">Kolaydı ✓</button>
+        <button class="btn" id="hard">Zordu</button>
+      </div>
+    </div>`;
+  document.getElementById('bigword').onclick = () => tts.speak(item.en);
+  document.getElementById('easy').onclick = () => { state.xp += 10; nextItem(); render(); };
+  document.getElementById('hard').onclick = () => { state.lives = Math.max(0, state.lives-1); nextItem(); render(); };
+  tts.speak(item.en);
+}
+
+function modeQuiz(){
+  const item = DATA[state.level][state.idx] || DATA[state.level][0];
+  const pool = shuffle(DATA[state.level]).slice(0,4);
+  if (!pool.find(p=>p.en===item.en)) { pool[0] = item; }
+  const options = shuffle(pool.map(p=>({key:p.en, label:p.tr})));
+  ui.stage.innerHTML = `<div>
+    <h3>Türkçesi nedir? <span class="pill">${item.en}</span></h3>
+    <div class="grid" id="opts"></div>
+  </div>`;
+  const wrap = document.getElementById('opts');
+  options.forEach(o=>{
+    const d = document.createElement('div');
+    d.className='opt';
+    d.textContent = o.label;
+    d.onclick = () => {
+      if (o.key === item.en){ d.classList.add('ok'); state.xp+=10; }
+      else { d.classList.add('err'); state.lives=Math.max(0,state.lives-1); }
+      setTimeout(()=>{ nextItem(); render(); }, 600);
+    };
+    wrap.appendChild(d);
+  });
+  tts.speak(item.en);
+}
+
+function modeListen(){
+  const item = DATA[state.level][state.idx] || DATA[state.level][0];
+  ui.stage.innerHTML = `<div>
+    <h3>Ne söylendi?</h3>
+    <button class="btn" id="play">▶️ Tekrar Oynat</button>
+    <div class="grid" id="opts" style="margin-top:12px"></div>
+  </div>`;
+  document.getElementById('play').onclick = ()=> tts.speak(item.en);
+  const pool = shuffle(DATA[state.level]).slice(0,4);
+  if (!pool.find(p=>p.en===item.en)) { pool[0] = item; }
+  shuffle(pool).forEach(p=>{
+    const d = document.createElement('div');
+    d.className='opt';
+    d.textContent = p.en;
+    d.onclick = () => {
+      if (p.en===item.en){ d.classList.add('ok'); state.xp+=10; }
+      else { d.classList.add('err'); state.lives=Math.max(0,state.lives-1); }
+      setTimeout(()=>{ nextItem(); render(); }, 600);
+    };
+    document.getElementById('opts').appendChild(d);
+  });
+  document.getElementById('play').click();
+}
+
+function modeType(){
+  const item = DATA[state.level][state.idx] || DATA[state.level][0];
+  ui.stage.innerHTML = `<div>
+    <h3>İngilizcesini yaz: <span class="pill">${item.tr}</span></h3>
+    <input id="answer" type="text" placeholder="cevabını yaz ve Enter'a bas"/>
+    <div class="small">Boşluk tuşu ipucu verir.</div>
+  </div>`;
+  const inp = document.getElementById('answer');
+  inp.focus();
+  inp.onkeydown = (e)=>{
+    if (e.key === ' ') { e.preventDefault(); inp.value = item.en.slice(0, (inp.value||'').length + 1); }
+    if (e.key === 'Enter'){
+      const ok = (inp.value||'').trim().toLowerCase() === item.en;
+      if (ok){ state.xp+=12; }
+      else { state.lives=Math.max(0,state.lives-1); alert('Doğru cevap: '+item.en); }
+      nextItem(); render();
+    }
+  };
+  tts.speak(item.en);
+}
+
+/* ==== Router ==== */
+function render(){
+  renderHeader();
+  const list = DATA[state.level];
+  if (!list || list.length===0){
+    ui.stage.innerHTML = '<div class="card">Bu seviyede veri yok.</div>'; return;
+  }
+  const mode = state.mode;
+  if (mode==='learn') return modeLearn();
+  if (mode==='quiz') return modeQuiz();
+  if (mode==='listen') return modeListen();
+  if (mode==='type') return modeType();
+}
+
+/* ==== Bindings ==== */
+ui.btnStart.onclick = ()=>{
+  state.level = ui.levelSel.value;
+  state.mode = ui.modeSel.value;
+  state.idx = 0;
+  tts.enabled = ui.ttsToggle.checked;
+  render();
+};
+ui.levelSel.onchange = e => state.level = e.target.value;
+ui.modeSel.onchange = e => state.mode = e.target.value;
+ui.ttsToggle.onchange = e => tts.enabled = e.target.checked;
+
+// başlangıç bilgisi
+renderHeader();
+</script>
+</body>
+</html>
